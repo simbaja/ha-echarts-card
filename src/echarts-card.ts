@@ -17,6 +17,7 @@ import {
 import { forwardHaptic, HomeAssistant } from 'custom-card-helpers';
 import { historyCache } from './data/history-cache';
 import { stateOnRight, statesAlignClass, statesPosition, tableStatColumns } from './header/header-states';
+import { headerForStates, sideStatesFitAgain, sideStatesOverflow } from './header/side-states';
 import * as pjson from '../package.json';
 import { computeColor, computeColors } from './series/color';
 import {
@@ -38,6 +39,7 @@ import {
 } from './utils/utils';
 import echarts, { ECharts } from './card/echarts';
 import { stylesCard } from './card/styles';
+import { brushSelection, Span } from './interaction/brush-selection';
 import { HassEntityState } from 'home-assistant-js-websocket';
 import {
   BRUSH_HEIGHT,
@@ -56,7 +58,16 @@ import {
   TimelineRowData,
   zoomable,
 } from './layouts/chart-options';
-import { evalString, evalText, isCode, liveHass, TrackedHass, trackedEntityChanged, usesEval } from './data/eval-hass';
+import {
+  CodeScope,
+  evalString,
+  evalText,
+  isCode,
+  liveHass,
+  TrackedHass,
+  trackedEntityChanged,
+  usesEval,
+} from './data/eval-hass';
 import { hasCode, resolveCode } from './data/code-config';
 import { historyState, legendStates, rawState } from './series/series-state';
 import { missedUpdates, sameWindow } from './data/kept-data';
@@ -114,12 +125,20 @@ import {
 import { chartBuckets } from './data/column-buckets';
 import { groupedChartEnd } from './data/bucket-align';
 import { addDuration, Duration, offsetPointTime, offsetWindow, parseDuration, parseOffset } from './data/duration';
-import { sectionGridOptions, sectionMode } from './card/section-mode';
+import { contentMinRows, sectionGridOptions, sectionMode } from './card/section-mode';
 import { checkRangeBar, isRangeBar } from './series/range-bar';
 import { compareConfigError, compareSeries, spanOffsets } from './data/compare';
 import { toDateKind } from './data/to-date';
 import { compareParts, compareStat, comparedMoment, headerCompareFunc } from './header/header-compare';
-import { checkEnergyDate, energyCollectionKey, energyConfig, EnergyState, EnergyWindow, energyWindow } from './data/energy-date';
+import {
+  checkEnergyDate,
+  energyCollectionKey,
+  energyConfig,
+  EnergyState,
+  energyToday,
+  EnergyWindow,
+  energyWindow,
+} from './data/energy-date';
 import './editor/editor';
 import { stubConfig } from './card/stub-config';
 import { applyAllSeriesConfig, configError, fillSeries, withCardDefaults } from './card/card-defaults';
@@ -288,6 +307,14 @@ class ChartsCard extends LitElement {
 
   private _offset: Duration | undefined = undefined;
 
+  // header.position left/right: the states didn't fit beside the chart at a width of the card's content
+  // (_sideStatesTried) and are on top, until it is wider and gives them the width they needed (_sideStatesNeed)
+  @property({ attribute: false }) private _statesOnTop = false;
+  private _sideStatesNeed = 0;
+  private _sideStatesTried = 0;
+  private _cardObserver?: ResizeObserver;
+  private _observedCard?: Element;
+
   @property({ attribute: false }) private _headerState: (number | null)[] = [];
 
   // The value of each series just before or after now, for `legend_value: before_now|after_now`
@@ -325,6 +352,9 @@ class ChartsCard extends LitElement {
 
   private _brushSelectionSpan = 0;
 
+  // The selection the card set last: while the chart still shows it, the user hasn't moved it
+  private _brushLastSelection?: Span;
+
   // full range displayed in the brush
   private _brushRange?: [number, number];
 
@@ -359,6 +389,9 @@ class ChartsCard extends LitElement {
   // and its mistake, shown in the card
   private _waitingConfig?: ChartCardExternalConfig;
   private _codeRead = new Set<string>();
+  // Whether it has any, and while setConfig runs it again for a new window: the window shown before
+  private _hasCode = false;
+  private _picked?: { shown: ReturnType<ChartsCard['_shownData']>; moved: boolean };
   @property() private _codeError?: string;
 
   // The config last applied, its code run but before the card filled it in, as JSON
@@ -486,6 +519,8 @@ class ChartsCard extends LitElement {
   }
 
   disconnectedCallback() {
+    this._cardObserver?.disconnect();
+    this._observedCard = undefined;
     this._leaveCommands?.();
     this._stopInterval();
     this._energyUnsub?.();
@@ -538,6 +573,44 @@ class ChartsCard extends LitElement {
     if (this._config && this._hass && this.isConnected && !this._loaded) {
       this._initialLoad();
     }
+    this._observeSize();
+    this._fitSideStates();
+  }
+
+  // The card's size: states on a side may no longer fit, or fit again. The card element itself is inline.
+  private _observeSize() {
+    const card = this.renderRoot.querySelector('ha-card');
+    if (!card || card === this._observedCard || typeof ResizeObserver === 'undefined') return;
+    this._cardObserver ??= new ResizeObserver(() => this._fitSideStates());
+    this._cardObserver.disconnect();
+    this._cardObserver.observe(card);
+    this._observedCard = card;
+  }
+
+  // States on a side that are wider than the room beside the chart go on top, until the card is wide enough
+  private _fitSideStates() {
+    const header = this._config?.header;
+    const position = header?.show && header.show_states ? statesPosition(header) : 'top';
+    if (position !== 'left' && position !== 'right') return;
+    const wrapper = this.renderRoot.querySelector('.wrapper');
+    if (!wrapper) return;
+    if (this._statesOnTop) {
+      const table = header?.mode === 'table';
+      if (sideStatesFitAgain(this._sideStatesNeed, this._sideStatesTried, wrapper.clientWidth, table)) {
+        this._statesOnTop = false;
+      }
+      return;
+    }
+    const box = this.renderRoot.querySelector('#states-box');
+    const states = box?.querySelector('#header__states');
+    if (!box || !states) return;
+    const marginRight = parseFloat(getComputedStyle(states).marginRight) || 0;
+    if (!sideStatesOverflow(box, { scrollWidth: states.scrollWidth, clientWidth: states.clientWidth, marginRight })) {
+      return;
+    }
+    this._sideStatesNeed = Math.max(this._sideStatesNeed, box.scrollWidth);
+    this._sideStatesTried = wrapper.clientWidth;
+    this._statesOnTop = true;
   }
 
   private _firstDataLoad() {
@@ -574,7 +647,7 @@ class ChartsCard extends LitElement {
     if (this._givenConfig && trackedEntityChanged(this._codeRead, previousStates, hass.states)) {
       let changed = true;
       try {
-        const resolved = resolveCode(this._prepareConfig(this._givenConfig), () => this._hass);
+        const resolved = resolveCode(this._prepareConfig(this._givenConfig), () => this._hass, this);
         this._codeRead = resolved.read;
         changed = JSON.stringify(resolved.config) !== this._appliedConfig;
       } catch {
@@ -769,12 +842,17 @@ class ChartsCard extends LitElement {
   }
 
   public setConfig(config: ChartCardExternalConfig) {
+    this._statesOnTop = false;
+    this._sideStatesNeed = 0;
+    this._sideStatesTried = 0;
     this._waitingConfig = undefined;
     this._codeError = undefined;
     this._codeRead = new Set();
     const before = this._appliedConfig;
     this._appliedConfig = undefined;
-    const shown = this._shownData();
+    const picked = this._picked;
+    const shown = picked?.shown ?? this._shownData();
+    const pickedShift = this._rangeShift;
     let keepData = false;
     try {
       let configDup = this._prepareConfig(config);
@@ -783,13 +861,14 @@ class ChartsCard extends LitElement {
         console.warn('echarts-card: `EVAL:` is deprecated, use `[[[ ]]]` like button-card instead');
       }
       const code = hasCode(configDup);
+      this._hasCode = code;
       // Its `[[[ ]]]` code may read the states: the config waits for them
       if (code && !this._hass) {
         this._waitingConfig = config;
         return;
       }
       if (code) {
-        const resolved = resolveCode(configDup, () => this._hass);
+        const resolved = resolveCode(configDup, () => this._hass, this);
         configDup = resolved.config;
         this._codeRead = resolved.read;
       }
@@ -805,7 +884,7 @@ class ChartsCard extends LitElement {
       if (!configDup.experimental?.disable_config_validation) {
         ChartCardExternalConfig.strictCheck(configDup);
       }
-      if (previous && this._config && onlyHeaderChanged(previous, resolved)) {
+      if (!picked && previous && this._config && onlyHeaderChanged(previous, resolved)) {
         this._rawConfig = { ...(this._rawConfig as ChartCardExternalConfig), header: configDup.header };
         this._config = { ...this._config, header: withCardDefaults(configDup).header };
         this._givenConfig = config;
@@ -855,7 +934,8 @@ class ChartsCard extends LitElement {
         // _applyConfig fills in the defaults: the raw config keeps the buckets left to the energy picker unset
         if (configDup.energy_date_selection) this._applyConfig(energyConfig(configDup, energy, this._timezone()));
         else this._applyConfig(configDup);
-        this._rangePeriod = energy?.period;
+        // On today with `today: graph_span`: no fixed period, the chart follows now
+        this._rangePeriod = energy && !energyToday(configDup, energy.period, this._timezone()) ? energy.period : undefined;
       }
       this._givenConfig = config;
       this._appliedConfig = resolvedConfig;
@@ -865,14 +945,16 @@ class ChartsCard extends LitElement {
         this._applyFollowed(followed.value);
       }
       // Stays where the arrows moved it, unless their steps changed
-      const next = { period: this._rangePeriod, preset: this._rangePreset, shift: shown.shift };
+      const next = { period: this._rangePeriod, preset: this._rangePreset, shift: picked ? pickedShift : shown.shift };
+      if (picked) this._rangeShift = pickedShift;
       if (
+        !picked?.moved &&
         sameWindow(
           { ...shown, range_selector: previous?.range_selector },
           { ...next, range_selector: resolved.range_selector },
         )
       ) {
-        this._rangeShift = shown.shift;
+        this._rangeShift = next.shift;
         keepData = this._keepLoaded(shown);
       }
     } catch (e) {
@@ -887,11 +969,24 @@ class ChartsCard extends LitElement {
       this._statisticEntities = {};
       this._statisticLookups.clear();
     }
-    this._showNew(shown, keepData, false);
+    this._showNew(shown, keepData, !!picked);
+  }
+
+  // `[[[ ]]]` code runs again for each new window shown: setConfig, with the window shown before. False without code
+  private _reconfigure(shown: ReturnType<ChartsCard['_shownData']>, moved = false): boolean {
+    if (!this._hasCode || !this._givenConfig) return false;
+    this._picked = { shown, moved };
+    try {
+      this._setConfigWithCode(this._givenConfig);
+    } finally {
+      this._picked = undefined;
+    }
+    return true;
   }
 
   // Another preset, period or comparison, picked here or in the sync group, or the energy dates
   private _showPicked(shown: ReturnType<ChartsCard['_shownData']>) {
+    if (this._reconfigure(shown)) return;
     const next = { period: this._rangePeriod, preset: this._rangePreset, shift: this._rangeShift };
     this._showNew(shown, sameWindow(shown, next) && this._keepLoaded(shown), true);
   }
@@ -1134,7 +1229,14 @@ class ChartsCard extends LitElement {
           const editMode = getLovelace()?.editMode;
           // disable caching for editor
           const caching = editMode === true ? false : config.cache;
-          const graphEntry = new GraphEntry(index, this._graphSpan, caching, serie, this._config?.span);
+          const graphEntry = new GraphEntry(
+            index,
+            this._graphSpan,
+            caching,
+            serie,
+            this._config?.span,
+            this._codeScope(config),
+          );
           if (this._hass) graphEntry.hass = this._hass;
           return graphEntry;
         }
@@ -1169,7 +1271,7 @@ class ChartsCard extends LitElement {
         }
       }
       // Code (`[[[ ]]]` or `EVAL:`) reads the card's hass of the moment it runs, even if the card has none yet.
-      const evalHass = liveHass(() => this._hass);
+      const evalHass = liveHass(() => this._hass, this._codeScope(config));
       this._evalHass = evalHass;
       this._yAxisConfig = this._generateYAxisConfig(this._config);
       this._yAxisConfig?.forEach((yaxis) => {
@@ -1197,10 +1299,16 @@ class ChartsCard extends LitElement {
     }
   }
 
+  // What the card gives its code besides hass: the card as `this`, and the `variables`
+  private _codeScope(config: ChartCardConfig): CodeScope {
+    return { card: this, variables: config.variables };
+  }
+
   // Runs the code of the `echarts_config`s with the states of now: their results are reused on every update
   private _runEChartsConfig(config: ChartCardConfig, strict: boolean) {
+    const scope = this._codeScope(config);
     const run = (options: unknown) => {
-      const tracked = liveHass(() => this._hass);
+      const tracked = liveHass(() => this._hass, scope);
       const value = options === undefined ? undefined : evalConfig(options, tracked.hass);
       return { value, read: new Set(tracked.entities), tracked };
     };
@@ -1349,7 +1457,7 @@ class ChartsCard extends LitElement {
       log(e);
       return;
     }
-    this._rangePeriod = window.period;
+    this._rangePeriod = energyToday(this._rawConfig, window.period, this._timezone()) ? undefined : window.period;
     this._rangeShift = 0;
     this._showPicked(shownData);
   }
@@ -1408,6 +1516,7 @@ class ChartsCard extends LitElement {
     // The brush selection starts again at the end of the new window
     this._brushRange = undefined;
     this._brushWindow = undefined;
+    if (this._reconfigure(this._shownData(), true)) return;
     if (this._updating) {
       this._rerunUpdate = true;
     } else if (this._chart) {
@@ -1512,7 +1621,9 @@ class ChartsCard extends LitElement {
     const rangeInHeader = !!range && range.position === 'header' && headerShown;
     // header.position: the states leave the header for their own place around the chart
     const statesAt =
-      config.header?.show && config.header.show_states ? statesPosition(config.header) : 'top';
+      config.header?.show && config.header.show_states
+        ? statesPosition(headerForStates(config.header, this._statesOnTop))
+        : 'top';
     const wrapperClasses: ClassInfo = {
       wrapper: true,
       'with-header': config.header?.show || true,
@@ -1520,10 +1631,12 @@ class ChartsCard extends LitElement {
       [`states-${statesAt}`]: statesAt !== 'top',
       [`header-${config.header?.size}`]: !!config.header?.size,
       'header-table': config.header?.mode === 'table',
+      'header-stacked': (config.header?.mode || 'stacked') === 'stacked',
     };
     const haCardClasses: ClassInfo = {
       section: config.section_mode || false,
       modern: config.layout === 'modern',
+      minimal: config.layout === 'minimal',
       'no-background': config.show?.background === false,
       'range-bar': rangeBar,
     };
@@ -1950,7 +2063,7 @@ class ChartsCard extends LitElement {
   }
 
   private _renderStates(): TemplateResult {
-    const header = this._config?.header;
+    const header = headerForStates(this._config?.header, this._statesOnTop);
     const series = (this._config?.series || []).filter((serie) => this._stateShown(serie));
     if (header?.mode === 'table') return this._renderStatesTable(series);
     return html`
@@ -2062,7 +2175,7 @@ class ChartsCard extends LitElement {
       (actions?.tap_action?.action === 'none' &&
         (!actions?.hold_action?.action || actions?.hold_action?.action === 'none') &&
         (!actions?.double_tap_action?.action || actions?.double_tap_action?.action === 'none'));
-    const right = stateOnRight(this._config?.header, this._config?.yaxis, serie);
+    const right = stateOnRight(headerForStates(this._config?.header, this._statesOnTop), this._config?.yaxis, serie);
     return {
       disabled,
       classes: `${disabled ? 'disabled' : 'actions'}${hidden ? ' hidden' : ''}${right ? ' right' : ''}`,
@@ -2875,7 +2988,7 @@ class ChartsCard extends LitElement {
         renderData.xMin = xMin;
         renderData.xMax = xMax;
         if (this._config.series_in_brush.length) {
-          renderData.brushWindow = this._computeBrushWindow(xMin, xMax);
+          renderData.brushWindow = this._computeBrushWindow(xMin, xMax, this._chartTime(now.getTime()));
         }
       } else {
         // No timeline charts
@@ -2984,8 +3097,16 @@ class ChartsCard extends LitElement {
   // The chart's option, from the data as drawn: with `downsample`, the candles and bands merged for the window shown
   private _buildOption(renderData: ChartRenderData) {
     const config = this._config as ChartCardConfig;
+    renderData.yAxisTicks = (axis) => this._yAxisTicks(axis);
     this._drawnData = downsampleRenderData(config, renderData);
-    return buildChartOption(config, this._hass, this._graphs, this._drawnData);
+    return buildChartOption(config, this._hass, this._graphs, this._drawnData, this);
+  }
+
+  // The ticks of a y-axis as ECharts placed them: read when it draws their labels, so its new ones (see tickDecimals)
+  private _yAxisTicks(axis: number): number[] | undefined {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const scale = (this._chart as any)?.getModel?.()?.getComponent('yAxis', axis)?.axis?.scale;
+    return scale?.getTicks?.()?.map((tick: { value: number }) => tick.value);
   }
 
   // `downsample` merges candles or bands of the main chart (see downsampleRenderData): the chart is drawn again when
@@ -3104,25 +3225,29 @@ class ChartsCard extends LitElement {
   }
 
   /*
-    Selected range of the brush: follows the end of the chart when the selection is at the end,
-    otherwise keeps the selection where the user put it.
+    Selected range of the brush: at `brush.selection_position`, which it follows while the user leaves it where the
+    card put it, otherwise where the user put it (see brushSelection).
   */
-  private _computeBrushWindow(min: number, max: number): [number, number] {
+  private _computeBrushWindow(min: number, max: number, now: number): [number, number] {
     const span = this._brushSelectionSpan ? this._brushSelectionSpan : this._graphSpan / 4;
     const previousRange = this._brushRange;
-    const previousWindow = this._brushWindow;
+    const current = this._brushWindow;
     this._brushRange = [min, max];
-    const atEnd =
-      previousRange &&
-      previousWindow &&
-      Math.abs(previousWindow[1] - previousRange[1]) <= Math.max(1000, (previousRange[1] - previousRange[0]) / 1000);
-    if (!previousWindow || atEnd) {
-      this._brushWindow = [Math.max(min, max - span), max];
-    } else {
-      const [currentMin, currentMax] = previousWindow;
-      this._brushWindow =
-        currentMin < min ? [min, Math.min(max, min + (currentMax - currentMin))] : [currentMin, currentMax];
-    }
+    const selection = brushSelection(
+      this._config?.brush?.selection_position,
+      { min, max },
+      now,
+      span,
+      previousRange && current
+        ? {
+            current: { min: current[0], max: current[1] },
+            last: this._brushLastSelection,
+            oldBrush: { min: previousRange[0], max: previousRange[1] },
+          }
+        : undefined,
+    );
+    this._brushLastSelection = selection;
+    this._brushWindow = [selection.min, selection.max];
     return this._brushWindow;
   }
 
@@ -3429,10 +3554,31 @@ class ChartsCard extends LitElement {
   }
 
   public getGridOptions() {
+    const raw = this._rawConfig;
+    const config = raw && withCardDefaults(raw);
+    const inHeader = raw?.series?.filter((serie) => serie.show?.in_header !== false) ?? [];
+    // The legend of the classic and minimal layouts: a timeline names its series beside their rows
+    const inLegend =
+      raw?.chart_type === 'timeline'
+        ? []
+        : (raw?.series?.filter((serie) => serie.show?.in_chart !== false && serie.show?.in_legend !== false) ?? []);
     return sectionGridOptions(
-      this._rawConfig?.section_mode,
-      !!this._rawConfig && isRangeBar(this._rawConfig),
-      this._rawConfig?.header,
+      raw?.section_mode,
+      !!raw && isRangeBar(raw),
+      raw?.header,
+      !!raw?.series?.some((serie) => serie.show?.in_brush),
+      config &&
+        contentMinRows(
+          config.header,
+          inHeader.length,
+          rangeControls(this._rangeSelector, !!raw?.sync?.follow) ? this._rangeSelector?.position : undefined,
+          {
+            stats: inHeader.some((serie) => serie.show?.header_stats?.length),
+            narrow: ((raw?.grid_options as { columns?: unknown } | undefined)?.columns as number) <= 6,
+            layout: config.layout,
+            legend: inLegend.length,
+          },
+        ),
     );
   }
 

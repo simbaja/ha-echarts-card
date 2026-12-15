@@ -9,6 +9,12 @@
 # Playwright MCP screenshots and snapshots
 .playwright-mcp/
 
+# Layout tests (e2e/): results and report
+/test-results/
+/playwright-report/
+
 # Documentation build
 /docs/public/
+# The demo, copied in by scripts/docs-demo.sh
+/docs/source/demo/
 /docs/.cache/

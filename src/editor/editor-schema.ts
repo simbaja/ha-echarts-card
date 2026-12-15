@@ -155,6 +155,7 @@ const seriesFields: FormField[] = [
   { name: 'type', selector: select('line', 'column', 'area', 'rangeArea', 'candlestick') },
   { name: 'color', selector: text },
   { name: 'opacity', selector: { number: { mode: 'box', min: 0, max: 1, step: 0.05 } } },
+  { name: 'fade', selector: boolean, default: true },
   { name: 'curve', selector: select('smooth', 'straight', 'stepline', 'monotoneCubic') },
   { name: 'stroke_width', selector: number },
   { name: 'stroke_dash', selector: yaml },
@@ -320,6 +321,11 @@ export const configForm = {
     ]),
     section('brush', [
       { name: 'selection_span', selector: text },
+      {
+        name: 'selection_position',
+        selector: select('start', 'end', 'before_now', 'around_now', 'after_now'),
+        default: 'end',
+      },
       { name: 'echarts_config', selector: yaml },
     ]),
     { name: 'zoom', selector: boolean },
@@ -335,7 +341,10 @@ export const configForm = {
     },
     {
       name: 'energy_date_selection',
-      selector: single([{ name: 'collection_key', selector: text }]),
+      selector: single([
+        { name: 'collection_key', selector: text },
+        { name: 'today', selector: select('period', 'graph_span') },
+      ]),
       // `true` is the dashboard's own picker
       toForm: (value) => (value === true ? {} : value),
       fromForm: (value) => (isObject(value) && !Object.keys(value).length ? true : value),
@@ -369,6 +378,7 @@ export const configForm = {
       { name: 'version', selector: boolean },
     ]),
     { name: 'config_templates', selector: yaml },
+    { name: 'variables', selector: yaml },
     section('experimental', [{ name: 'disable_config_validation', selector: boolean }]),
     // Where code works as in the card's YAML
     { name: 'echarts_config', selector: yaml },
@@ -397,7 +407,7 @@ export const GROUPS: { id: string; fields: string[] }[] = [
     ],
   },
   { id: 'updates', fields: ['update_interval', 'update_delay', 'cache'] },
-  { id: 'advanced', fields: ['chart_id', 'config_templates', 'experimental', 'echarts_config'] },
+  { id: 'advanced', fields: ['chart_id', 'config_templates', 'variables', 'experimental', 'echarts_config'] },
 ];
 
 export const NOT_IN_FORM = [

@@ -16,7 +16,7 @@ series:
 ```
 
 * The code gives one value: a text, a number, `true` or `false`. An option whose code returns nothing is not set: the card's default applies.
-* The card runs the code before it reads its config, and again when an entity the code read changes. What happens then depends on the options that changed:
+* The card runs the code before it reads its config, and again when an entity the code read changes, or when the card shows another period: picked in the [range selector](../config/range-selector.md), moved with its arrows, followed from a [synced](../config/sync.md) card or from the [energy date picker](../config/energy-date.md). What happens then depends on the options that changed:
     * Only options of the [`header`](../config/header.md), like its `title`: the chart stays as it is.
     * Only the look of the chart, like a `color`, a `name` or `echarts_config`: the chart is drawn anew, at once, with the data it already has. Your zoom and the place you moved to with the arrows stay.
     * An option that changes the data, like `entity`, `graph_span`, `group_by` or the `type` of a series: the card stays as it is while the new history loads, then the chart and the header change together. The chart stays on the period you moved to with the arrows, but a zoom is reset.
@@ -31,8 +31,35 @@ series:
 | `hass` | The `hass` object of Home Assistant, with the current states |
 | `states` | The states of all the entities, the same as `hass.states`: `states['sensor.power'].state` |
 | `user` | The user who looks at the dashboard, the same as `hass.user`: `user.name`, `user.is_admin` |
+| `variables` | The card's [`variables`](#variables): `variables.unit` |
+| `this` | The card itself, eg. `this.offsetWidth`. Its inner workings may change from one version to the next |
 
 The card follows the entities the code reads through `states['...']` or `hass.states['...']`: when one of them changes, it runs the code again, and updates the card when the result is different.
+
+## Variables
+
+`variables` holds values for the code to read, so that you write the code once, in a [config template](templates.md), and each card gives its own values. A variable can be code too: it runs each time the code reads it, and can read the other variables, in any order.
+
+```yaml
+echarts_card_templates:
+  power:
+    header:
+      show: true
+      title: "[[[ return `${variables.room}: ${variables.total} W`; ]]]"
+    series:
+      - entity: "[[[ return `sensor.${variables.room}_power`; ]]]"
+
+# The card
+type: custom:echarts-card
+config_templates: power
+variables:
+  room: kitchen
+  total: "[[[ return states[`sensor.${variables.room}_power`].state; ]]]"
+```
+
+A card's `variables` are merged with those of its templates: the card's win.
+
+[`transform`](transform.md) and [`data_generator`](data-generator.md) get `variables` too.
 
 ## Options that call their code
 
@@ -49,7 +76,7 @@ These options call their code each time they need it, and give it the values the
 | [`range_selector`](../config/range-selector.md) `range_label` | `start`, `end`: the period shown (two `Date`) | each time the period changes | the text between the arrows |
 | [`echarts_config`](echarts-config.md), any option | none | when the chart is drawn, and again when an entity the code read changes | the value of the option: a function for an option that takes one |
 
-Don't declare a variable of one of these names with `let` or `const` in your code: it already exists.
+Don't declare a variable of one of these names, or `hass`, `states`, `user` or `variables`, with `let` or `const` in your code: it already exists.
 
 ## In `echarts_config`
 

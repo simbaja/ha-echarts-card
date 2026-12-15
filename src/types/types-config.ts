@@ -46,6 +46,8 @@ export interface ChartCardDownsampleExtConfig {
 export interface ChartCardExternalConfig extends ChartCardOptionsExternalConfig {
   type: 'custom:echarts-card';
   config_templates?: string[] | string;
+  // Values for the code (`[[[ ]]]`) to read as `variables.name`; a value can be code itself
+  variables?: { [name: string]: unknown };
   section_mode?: boolean;
   experimental?: {
     // No longer needed since 3.0.0, still accepted so older configs stay valid
@@ -60,7 +62,7 @@ export interface ChartCardExternalConfig extends ChartCardOptionsExternalConfig 
   // Names the chart for the buttons of other cards that hide or show its series. Charts can share it
   chart_id?: string;
   // Follows the period of Home Assistant's energy date picker
-  energy_date_selection?: boolean | { collection_key?: string };
+  energy_date_selection?: boolean | { collection_key?: string; today?: 'period' | 'graph_span' };
   // Support to define style (card-mod/card-mod-v3.0 or picture-entity)
   style?: unknown;
   card_mod?: unknown;
@@ -182,6 +184,7 @@ export type ChartCardChartType = 'line' | 'scatter' | 'pie' | 'donut' | 'radialB
 
 export interface ChartCardBrushExtConfig {
   selection_span?: string;
+  selection_position?: 'start' | 'end' | 'before_now' | 'around_now' | 'after_now';
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   echarts_config?: any;
 }
@@ -212,6 +215,7 @@ export interface ChartCardAllSeriesExternalConfig {
   z_index?: number;
   color?: string;
   opacity?: number;
+  fade?: boolean;
   curve?: 'smooth' | 'straight' | 'stepline' | 'monotoneCubic';
   stroke_width?: number;
   stroke_dash?: number | number[];

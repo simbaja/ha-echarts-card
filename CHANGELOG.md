@@ -1,9 +1,162 @@
+## [4.1.0](https://github.com/tvcsantos/echarts-card/compare/v4.0.0...v4.1.0) (2026-12-14)
+
+### Features
+
+* **brush:** `selection_position` to start the selection at the start of the brush or at the current time ([6f2b27d](https://github.com/tvcsantos/echarts-card/commit/6f2b27d6a760f1be8d474156342b998931ba794f)), closes [RomRider/apexcharts-card#1321](https://github.com/RomRider/apexcharts-card/issues/1321)
+* **energy:** `today: graph_span` to show the card's own graph_span when the energy picker is on today ([8cadc49](https://github.com/tvcsantos/echarts-card/commit/8cadc4960dabe69b33288749f519a2362c73f9e4)), closes [RomRider/apexcharts-card#1326](https://github.com/RomRider/apexcharts-card/issues/1326)
+* **modern:** `fade: false` for flat areas ([fc9d277](https://github.com/tvcsantos/echarts-card/commit/fc9d2770cd69c86b31bb6bba390d94d186d0407e)), closes [RomRider/apexcharts-card#1324](https://github.com/RomRider/apexcharts-card/issues/1324)
+* **templates:** `variables` and `this` in JavaScript code ([3c5ca19](https://github.com/tvcsantos/echarts-card/commit/3c5ca1942e41029746f5b46dae3b84ac25301738)), closes [RomRider/apexcharts-card#1320](https://github.com/RomRider/apexcharts-card/issues/1320)
+
+### Bug Fixes
+
+* **layout:** even spacing under the chart, side states that don't fit, rows for what the card shows ([5041215](https://github.com/tvcsantos/echarts-card/commit/5041215624326509e3f2598513b798b8a94916f2)), closes [RomRider/apexcharts-card#1319](https://github.com/RomRider/apexcharts-card/issues/1319)
+* **templates:** code runs again when the card shows another period ([15e90fb](https://github.com/tvcsantos/echarts-card/commit/15e90fbf330ed1db53a6ad11e5dcd91bb54e2b3c)), closes [RomRider/apexcharts-card#1325](https://github.com/RomRider/apexcharts-card/issues/1325)
+* **yaxis:** labels with the decimals they need, no more missing or repeated values ([410da06](https://github.com/tvcsantos/echarts-card/commit/410da065585e609c1b8ad2097ef284b7e3733b6f)), closes [RomRider/apexcharts-card#1322](https://github.com/RomRider/apexcharts-card/issues/1322)
+
+### Documentation
+
+* **changelog:** complete the cut-off note on range_selector.navigation ([e8ee2d8](https://github.com/tvcsantos/echarts-card/commit/e8ee2d89b2e83be84b73a7e09f8f4679684aa6f7))
+* **demo:** a demo dashboard of every chart, in the documentation's Demo tab ([c6ac58c](https://github.com/tvcsantos/echarts-card/commit/c6ac58ca5f5d4da4dc98b1c0470536bc835912aa))
+
+## [4.1.0-dev.1](https://github.com/tvcsantos/echarts-card/compare/v4.0.0...v4.1.0-dev.1) (2026-12-14)
+
+### Features
+
+* **brush:** `selection_position` to start the selection at the start of the brush or at the current time ([6f2b27d](https://github.com/tvcsantos/echarts-card/commit/6f2b27d6a760f1be8d474156342b998931ba794f)), closes [RomRider/apexcharts-card#1321](https://github.com/RomRider/apexcharts-card/issues/1321)
+* **energy:** `today: graph_span` to show the card's own graph_span when the energy picker is on today ([8cadc49](https://github.com/tvcsantos/echarts-card/commit/8cadc4960dabe69b33288749f519a2362c73f9e4)), closes [RomRider/apexcharts-card#1326](https://github.com/RomRider/apexcharts-card/issues/1326)
+* **modern:** `fade: false` for flat areas ([fc9d277](https://github.com/tvcsantos/echarts-card/commit/fc9d2770cd69c86b31bb6bba390d94d186d0407e)), closes [RomRider/apexcharts-card#1324](https://github.com/RomRider/apexcharts-card/issues/1324)
+* **templates:** `variables` and `this` in JavaScript code ([3c5ca19](https://github.com/tvcsantos/echarts-card/commit/3c5ca1942e41029746f5b46dae3b84ac25301738)), closes [RomRider/apexcharts-card#1320](https://github.com/RomRider/apexcharts-card/issues/1320)
+
+### Bug Fixes
+
+* **layout:** even spacing under the chart, side states that don't fit, rows for what the card shows ([5041215](https://github.com/tvcsantos/echarts-card/commit/5041215624326509e3f2598513b798b8a94916f2)), closes [RomRider/apexcharts-card#1319](https://github.com/RomRider/apexcharts-card/issues/1319)
+* **templates:** code runs again when the card shows another period ([15e90fb](https://github.com/tvcsantos/echarts-card/commit/15e90fbf330ed1db53a6ad11e5dcd91bb54e2b3c)), closes [RomRider/apexcharts-card#1325](https://github.com/RomRider/apexcharts-card/issues/1325)
+* **yaxis:** labels with the decimals they need, no more missing or repeated values ([410da06](https://github.com/tvcsantos/echarts-card/commit/410da065585e609c1b8ad2097ef284b7e3733b6f)), closes [RomRider/apexcharts-card#1322](https://github.com/RomRider/apexcharts-card/issues/1322)
+
+### Documentation
+
+* **changelog:** complete the cut-off note on range_selector.navigation ([e8ee2d8](https://github.com/tvcsantos/echarts-card/commit/e8ee2d89b2e83be84b73a7e09f8f4679684aa6f7))
+
+## [4.0.0](https://github.com/tvcsantos/echarts-card/compare/v3.1.0...v4.0.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* version 4.0, with the look of Home Assistant's own charts by default
+* range_selector.navigation.step and navigation.max are removed: set `step` and `max` on the presets instead ([RomRider/apexcharts-card#1269](https://github.com/RomRider/apexcharts-card/issues/1269))
+
+### Features
+
+* [[[ ]]] JavaScript code in any option, like button-card ([8392daa](https://github.com/tvcsantos/echarts-card/commit/8392daadebd7bb5a508a5e0efe0d13ca153fe372)), closes [RomRider/apexcharts-card#1288](https://github.com/RomRider/apexcharts-card/issues/1288)
+* **actions:** buttons of other cards can hide, show or isolate series in the charts ([5cfb2df](https://github.com/tvcsantos/echarts-card/commit/5cfb2dfc9b6737e5bfafb6f6aed78bc131c06a89)), closes [RomRider/apexcharts-card#1302](https://github.com/RomRider/apexcharts-card/issues/1302)
+* charts that start before the history show the hourly statistics of the entity ([743bd3e](https://github.com/tvcsantos/echarts-card/commit/743bd3ebfd0bb9ec07160f5f4f30bcc8fae2d864)), closes [RomRider/apexcharts-card#1297](https://github.com/RomRider/apexcharts-card/issues/1297)
+* **compare:** `compare` draws a series again over its previous periods ([70d34c4](https://github.com/tvcsantos/echarts-card/commit/70d34c4e77e3f57957402afa64e6ab1150958eb3)), closes [RomRider/apexcharts-card#1279](https://github.com/RomRider/apexcharts-card/issues/1279)
+* **compare:** compare with last year, and tick several periods in the range selector ([6d75bd5](https://github.com/tvcsantos/echarts-card/commit/6d75bd54d88293406dc8e6b1c474694608fa1f0f)), closes [RomRider/apexcharts-card#1306](https://github.com/RomRider/apexcharts-card/issues/1306)
+* **downsample:** candlesticks and bands merge neighbouring points ([cc948f8](https://github.com/tvcsantos/echarts-card/commit/cc948f8177e2f4a2e22ea01c0612b479870cbace)), closes [RomRider/apexcharts-card#1274](https://github.com/RomRider/apexcharts-card/issues/1274)
+* **downsample:** draw fewer points for long series, with the detail back on zoom ([6ec2d7c](https://github.com/tvcsantos/echarts-card/commit/6ec2d7c1308924a129712aca7c3413424265ceaa)), closes [RomRider/apexcharts-card#1274](https://github.com/RomRider/apexcharts-card/issues/1274)
+* **echarts_config:** a list in series follows the card's series, with compare and bands ([25a7249](https://github.com/tvcsantos/echarts-card/commit/25a72492958b3015eb36fd974a5fab9e93ccc237))
+* **energy_date_selection:** charts follow Home Assistant's energy date picker ([9c9882b](https://github.com/tvcsantos/echarts-card/commit/9c9882bcea53c9e099b0390d72484783d62b4640)), closes [RomRider/apexcharts-card#1278](https://github.com/RomRider/apexcharts-card/issues/1278)
+* **header:** the title looks like Home Assistant's Heading card title ([fa0ae48](https://github.com/tvcsantos/echarts-card/commit/fa0ae4850af2300403848d138b42f250836151d4)), closes [RomRider/apexcharts-card#1282](https://github.com/RomRider/apexcharts-card/issues/1282)
+* **layout:** no legend in the modern layout ([f87a579](https://github.com/tvcsantos/echarts-card/commit/f87a5791043529fb5813f65415cbd53fa1b8231f)), closes [RomRider/apexcharts-card#1286](https://github.com/RomRider/apexcharts-card/issues/1286)
+* **range_selector:** a `calendar` preset to pick any period, its sampling, or one of a list of ranges ([fa79bf3](https://github.com/tvcsantos/echarts-card/commit/fa79bf38aa72a34aa609a71bb428256ab338ca1f)), closes [RomRider/apexcharts-card#1276](https://github.com/RomRider/apexcharts-card/issues/1276)
+* **range_selector:** a card without series is a range bar driving its sync group ([2464240](https://github.com/tvcsantos/echarts-card/commit/24642407788582e6116d7315834f347a791a4a01)), closes [RomRider/apexcharts-card#1277](https://github.com/RomRider/apexcharts-card/issues/1277)
+* **range_selector:** compare control for previous periods ([f801497](https://github.com/tvcsantos/echarts-card/commit/f801497a94cfab13f690072a41b425dac84426a7)), closes [RomRider/apexcharts-card#1287](https://github.com/RomRider/apexcharts-card/issues/1287)
+* **range-area:** color_threshold colors a band ([3f91c3e](https://github.com/tvcsantos/echarts-card/commit/3f91c3eceef5b61410d2859fab841b95f3eadd86))
+* **series:** offset in chart spans (-1span) that follows the range selector ([e052e7d](https://github.com/tvcsantos/echarts-card/commit/e052e7dbcfa3c0f673d93e8c1c886bbeabd896c0)), closes [RomRider/apexcharts-card#1305](https://github.com/RomRider/apexcharts-card/issues/1305)
+* **show:** `show.background: false` takes the card's background, border and shadow away ([fa203e1](https://github.com/tvcsantos/echarts-card/commit/fa203e141981661b5362d77d3dc9b62a25b66812)), closes [RomRider/apexcharts-card#1275](https://github.com/RomRider/apexcharts-card/issues/1275)
+* **statistics:** lines with 5-minute statistics show the hourly ones where Home Assistant deleted them ([723fbed](https://github.com/tvcsantos/echarts-card/commit/723fbedc0164f0be1b30c642c5f63573e84172ff)), closes [RomRider/apexcharts-card#1307](https://github.com/RomRider/apexcharts-card/issues/1307)
+* the card keeps its chart when JavaScript code changes its options ([a392641](https://github.com/tvcsantos/echarts-card/commit/a3926413d900212c3ea5485c40413a65a5f93e6b)), closes [RomRider/apexcharts-card#1294](https://github.com/RomRider/apexcharts-card/issues/1294)
+* the card's own texts are translated into Home Assistant's languages ([3eb805e](https://github.com/tvcsantos/echarts-card/commit/3eb805e03e657ff421f17d0da122ab98b7f2ff47)), closes [RomRider/apexcharts-card#1281](https://github.com/RomRider/apexcharts-card/issues/1281)
+* version 4.0, with the look of Home Assistant's own charts by default ([a9021ab](https://github.com/tvcsantos/echarts-card/commit/a9021ab93b642e47f3532dd67232a85c530a1c13))
+
+  Cards that don't set their own look change. See the migration guide, with
+  how to get the v3 look back:
+  https://tvcsantos.github.io/echarts-card/dev/v4/migration/
+
+  - The modern layout, the header with the colored states of the series and
+    the new tooltip are the defaults. `layout: classic`,
+    `header: { show: false }` and `modern_tooltip: { enabled: false }` give
+    the previous ones back.
+  - `color_threshold`, `brush` and `hidden_by_default` no longer need their
+    `experimental` flag, and apply without it.
+  - A chart that starts before the history shows the hourly statistics
+    there.
+  - `range_selector.navigation.step` and `navigation.max` are removed, for
+    `step` and `max` on each preset.
+  - `EVAL:` is deprecated: write JavaScript code between `[[[` and `]]]`.
+
+* **yaxis:** force_nice_scale rounds the bounds the card computes, and lines up the ticks of the axes ([e804bf8](https://github.com/tvcsantos/echarts-card/commit/e804bf88603ad23a0a27689aab1c286fddebc6b8)), closes [RomRider/apexcharts-card#1165](https://github.com/RomRider/apexcharts-card/issues/1165)
+* **zoom:** Esc zooms back out, or drops the selection being drawn ([1b710d1](https://github.com/tvcsantos/echarts-card/commit/1b710d1e51ddbec34cd812ad14fbfa7c00dfd769))
+
+### Bug Fixes
+
+* **candlestick:** header stats change from the first open, min and max from the lows and highs ([70edb1b](https://github.com/tvcsantos/echarts-card/commit/70edb1b7199e4326a19dae32f220bec3a5df71aa)), closes [RomRider/apexcharts-card#1273](https://github.com/RomRider/apexcharts-card/issues/1273)
+* cards inside Tabbed Card and similar containers no longer go blank ([d1572b2](https://github.com/tvcsantos/echarts-card/commit/d1572b2ab8b34b607133b3ce429a142c04656dd4)), closes [RomRider/apexcharts-card#1301](https://github.com/RomRider/apexcharts-card/issues/1301)
+* **compare:** series keep their index when comparing periods ([af59282](https://github.com/tvcsantos/echarts-card/commit/af592827986fe7b85b51d0ca7d4e60beb04f8864)), closes [RomRider/apexcharts-card#1293](https://github.com/RomRider/apexcharts-card/issues/1293)
+* **compare:** the header compares a forecast's value with the same moment of the compared period ([0da8f45](https://github.com/tvcsantos/echarts-card/commit/0da8f45cb7eb77c0097a8b4bd00902ecdd1efea4)), closes [RomRider/apexcharts-card#1311](https://github.com/RomRider/apexcharts-card/issues/1311)
+* draw the first group_by column when a dataZoom is on the time axis ([871f0e6](https://github.com/tvcsantos/echarts-card/commit/871f0e67e629e0be370970e7badb045eda323624)), closes [#5](https://github.com/tvcsantos/echarts-card/issues/5)
+* **layout:** charts take the whole main column again in a sidebar view with an empty sidebar ([e0dd2f8](https://github.com/tvcsantos/echarts-card/commit/e0dd2f83da13f5873b850244a762a4373ab19b1f)), closes [RomRider/apexcharts-card#1310](https://github.com/RomRider/apexcharts-card/issues/1310)
+* **layout:** hovering a series in the header fades the y axes of the other series too ([55fa429](https://github.com/tvcsantos/echarts-card/commit/55fa429f8c9e41f2c69ce9dd7f4636999439aa90)), closes [RomRider/apexcharts-card#1230](https://github.com/RomRider/apexcharts-card/issues/1230)
+* **layout:** hovering a series in the header or the legend fades the others ([606fef1](https://github.com/tvcsantos/echarts-card/commit/606fef102a50e6df787e5e09dab509c9d3234683)), closes [RomRider/apexcharts-card#1230](https://github.com/RomRider/apexcharts-card/issues/1230)
+* **range_selector:** going back further than the history shows hourly statistics instead of an empty chart ([ed79666](https://github.com/tvcsantos/echarts-card/commit/ed796666283383f8745c2b88984935e7a2cff0d7)), closes [RomRider/apexcharts-card#1298](https://github.com/RomRider/apexcharts-card/issues/1298)
+* **range_selector:** the calendar's dates and hours follow the formats of the Home Assistant profile ([294e4df](https://github.com/tvcsantos/echarts-card/commit/294e4df0f5cc74cfef7546897b5fee0f5bc43364)), closes [RomRider/apexcharts-card#1295](https://github.com/RomRider/apexcharts-card/issues/1295)
+* **range-area:** fill a band whose lower edge goes below 0 ([b83badc](https://github.com/tvcsantos/echarts-card/commit/b83badc78272ad5d5aadaf467012cd7ba8541052))
+* **sections:** charts fit their cell under Home Assistant's title, and with grid_options.rows: auto ([3da5f70](https://github.com/tvcsantos/echarts-card/commit/3da5f70011a5c25b83614e8bf7eec0f77fdbb24f)), closes [RomRider/apexcharts-card#1318](https://github.com/RomRider/apexcharts-card/issues/1318)
+* **series:** a line with extend_to or a band no longer stops the chart when none of its points has a date in it ([979e81e](https://github.com/tvcsantos/echarts-card/commit/979e81e466873ec246a272eb8741377c141fa27f)), closes [RomRider/apexcharts-card#1296](https://github.com/RomRider/apexcharts-card/issues/1296)
+* **statistics:** lines from statistics go from edge to edge of the chart ([85d87e0](https://github.com/tvcsantos/echarts-card/commit/85d87e041ce19d3a09c60cfd1704cd5702c593bc)), closes [RomRider/apexcharts-card#1303](https://github.com/RomRider/apexcharts-card/issues/1303)
+* **sync:** sync.tooltip: false hides the card's tooltip when another card is hovered ([db21e8a](https://github.com/tvcsantos/echarts-card/commit/db21e8aa6aecb5a6a2984eb5e248c3ecaafcfee6))
+* **tooltip:** a custom tooltip's rows carry dataPointIndex, the point's index in its series ([366dea2](https://github.com/tvcsantos/echarts-card/commit/366dea28aa0ab792a81d68c997d58a94898c1ffb)), closes [RomRider/apexcharts-card#1254](https://github.com/RomRider/apexcharts-card/issues/1254)
+* **tooltip:** every point the tooltip lists is marked, and a column across a gap isn't listed ([de39833](https://github.com/tvcsantos/echarts-card/commit/de3983360e031f3ee6fe19950819d0175390c77e)), closes [RomRider/apexcharts-card#1229](https://github.com/RomRider/apexcharts-card/issues/1229)
+* **tooltip:** modern_tooltip.custom isn't called when no series has a value ([a276b2c](https://github.com/tvcsantos/echarts-card/commit/a276b2cbe2a02a8d44e2ee9861fe70ab56669c43)), closes [RomRider/apexcharts-card#1229](https://github.com/RomRider/apexcharts-card/issues/1229)
+* **tooltip:** no colon after the series' names, their values aligned on the right ([fb29a8a](https://github.com/tvcsantos/echarts-card/commit/fb29a8a793ebfe7aaef48b2a2719ba523a1f6c8e)), closes [RomRider/apexcharts-card#1229](https://github.com/RomRider/apexcharts-card/issues/1229)
+* **tooltip:** the tooltip stays beside the pointer, and further from a finger on phones ([fc787bf](https://github.com/tvcsantos/echarts-card/commit/fc787bf81161aa247b64c474a7870e4d7e52486d)), closes [RomRider/apexcharts-card#1270](https://github.com/RomRider/apexcharts-card/issues/1270)
+* **zoom:** drawing the chart again keeps its zoom ([484f492](https://github.com/tvcsantos/echarts-card/commit/484f49284952ac9766cc1400b378d32c988a8246))
+* **zoom:** lines reach the edges of a zoomed window and of the brush's selection ([0b3b8c1](https://github.com/tvcsantos/echarts-card/commit/0b3b8c10edacfe1a61af97cd851e0c89efdb3a53))
+* **zoom:** timelines don't zoom, and a chart without zoom follows its sync group's ([e991c4b](https://github.com/tvcsantos/echarts-card/commit/e991c4b5958d710cd1ca2aca02b3cc906d7dd59c))
+
+### Documentation
+
+* a documentation website, ported from upstream apexcharts-card 3.0.0-dev ([11892a3](https://github.com/tvcsantos/echarts-card/commit/11892a3a6ac16209e9a27bd713ca7ba4be334a77))
+* a log of the syncs with upstream apexcharts-card ([1613a9f](https://github.com/tvcsantos/echarts-card/commit/1613a9fc462811ea751e28c5b70a2073a1fb5984))
+* a Version 4.0 section with what's new and the migration guide ([dbbd13f](https://github.com/tvcsantos/echarts-card/commit/dbbd13f96ed7cdac706854020ba0aa98966dbfa2)), closes [RomRider/apexcharts-card#1304](https://github.com/RomRider/apexcharts-card/issues/1304)
+* apexcharts-card is maintained again, and a link to the community forum topic ([0d92144](https://github.com/tvcsantos/echarts-card/commit/0d92144eddc125bbefa99e41d5c2c8b8b36c7213)), closes [RomRider/apexcharts-card#1129](https://github.com/RomRider/apexcharts-card/issues/1129)
+* keep the changelog out of the search results ([c35d72f](https://github.com/tvcsantos/echarts-card/commit/c35d72f9956bc44d585458f35cc90577cf5a9ac8)), closes [RomRider/apexcharts-card#1280](https://github.com/RomRider/apexcharts-card/issues/1280)
+* **main:** locale also sets the language of the card's own texts ([b1ad795](https://github.com/tvcsantos/echarts-card/commit/b1ad79519743d70c5a80544bd6b5c8ea8ffc35a0)), closes [RomRider/apexcharts-card#1281](https://github.com/RomRider/apexcharts-card/issues/1281)
+* migration guide from v3 to v4 ([b55dc23](https://github.com/tvcsantos/echarts-card/commit/b55dc2331383be61c5ec187c0ae0750b2bdd8a0d)), closes [RomRider/apexcharts-card#1289](https://github.com/RomRider/apexcharts-card/issues/1289)
+* no NEXT_VERSION in the docs ([ace024c](https://github.com/tvcsantos/echarts-card/commit/ace024cb2eaa59d6d1e88af8a43b84e27369f6a2)), closes [RomRider/apexcharts-card#1265](https://github.com/RomRider/apexcharts-card/issues/1265)
+* pictures of compare, the compare menu and buttons of other cards, drawn with ECharts ([3603818](https://github.com/tvcsantos/echarts-card/commit/3603818093f87d98e4f9f95f02a05c47333340e9)), closes [RomRider/apexcharts-card#1306](https://github.com/RomRider/apexcharts-card/issues/1306)
+* pictures of the calendar, the range bar, compare and the energy date picker, drawn with ECharts ([f64269f](https://github.com/tvcsantos/echarts-card/commit/f64269f968f5714b02fb4999e00302e8570817bd))
+* **sync:** downsampled candlesticks and bands, and the zoom kept on a redraw, in the log ([79ab1da](https://github.com/tvcsantos/echarts-card/commit/79ab1dae9ababce8796c56f30d7697ebc3b94341))
+* **sync:** log the locale row fix under 3.0.0-dev.10 ([90f2c6e](https://github.com/tvcsantos/echarts-card/commit/90f2c6e33d9268f80a3562fbb3348063e15f234e))
+* **sync:** the CI fixes of [RomRider/apexcharts-card#1154](https://github.com/RomRider/apexcharts-card/issues/1154), [RomRider/apexcharts-card#1151](https://github.com/RomRider/apexcharts-card/issues/1151) and [RomRider/apexcharts-card#1159](https://github.com/RomRider/apexcharts-card/issues/1159) in the log, and the right releases and PRs of four left-out items ([1f0f4c4](https://github.com/tvcsantos/echarts-card/commit/1f0f4c42b58dd52853ee13a5ebaeff28cf862657))
+* **sync:** the folders came in 3.0.0-dev.11, taken ahead, and the custom tooltip's dataPointIndex and w in the log ([e741899](https://github.com/tvcsantos/echarts-card/commit/e7418990c201046261bf7ab20e4678481b3dbe42))
+* **sync:** the left out items sorted again, and what they became, in the log ([fd3a2a6](https://github.com/tvcsantos/echarts-card/commit/fd3a2a6d03e9445e7ee24ce90c7b286dd0783207))
+* **sync:** the rest of [RomRider/apexcharts-card#1229](https://github.com/RomRider/apexcharts-card/issues/1229) and [RomRider/apexcharts-card#1230](https://github.com/RomRider/apexcharts-card/issues/1230), and the sync.tooltip fix, in the log ([96c6d59](https://github.com/tvcsantos/echarts-card/commit/96c6d5954859d1234ff1c03e3fcc3042b527c2cc))
+* **sync:** the zoom fix in the log ([8d476dc](https://github.com/tvcsantos/echarts-card/commit/8d476dca6e3292b59f0ed1a12a4a1513e7676493))
+* **sync:** upstream 3.0.0, [RomRider/apexcharts-card#1310](https://github.com/RomRider/apexcharts-card/issues/1310) and [RomRider/apexcharts-card#1311](https://github.com/RomRider/apexcharts-card/issues/1311) in the log ([7786960](https://github.com/tvcsantos/echarts-card/commit/77869604ec11f6859ae0b01057ec4b91109ca21e))
+* the 13 older pictures, drawn with ECharts ([522ab37](https://github.com/tvcsantos/echarts-card/commit/522ab379e6854a192521ff97df8f10ecaa296a24))
+* the main picture shows the new header title, drawn with ECharts ([6253b9d](https://github.com/tvcsantos/echarts-card/commit/6253b9d0eafeeec8c12ff054cfd84a000d542368)), closes [RomRider/apexcharts-card#1283](https://github.com/RomRider/apexcharts-card/issues/1283)
+* **tooltip:** the highlighted points, which series show, and where the tooltip stands ([914d012](https://github.com/tvcsantos/echarts-card/commit/914d012c0c491b5b36d9e0a598533310cd79f78e))
+* **upstream-sync:** say plainly what upstream's ApexCharts axis and series helpers do, and what the fork does instead ([ac10825](https://github.com/tvcsantos/echarts-card/commit/ac108251a558ef30a50a9f231c18043e80ed4126))
+* **upstream-sync:** say plainly what was ported of the series hiding, fading and reordering ([e768488](https://github.com/tvcsantos/echarts-card/commit/e76848814e1fc82848ece4a36c665789bbd3d321))
+* **upstream-sync:** say plainly why the brush fix for sections views isn't needed ([f6fff7f](https://github.com/tvcsantos/echarts-card/commit/f6fff7f69a5e5368626415b567278efbc072bf4f))
+* **upstream-sync:** scripts/test-worktree.sh is ported ([ddbcbef](https://github.com/tvcsantos/echarts-card/commit/ddbcbefb0dba4ee6ea79119d88bc7ec8d29ae89f))
+* **upstream-sync:** the development environment and the docs tooling are ported ([f5b0fa9](https://github.com/tvcsantos/echarts-card/commit/f5b0fa9d2865a90eb781aeb07b03f7e614e1bb33))
+* **upstream-sync:** the documentation website of dev.5 to dev.9 is listed as ported ([3230713](https://github.com/tvcsantos/echarts-card/commit/3230713fba5b13bfd0c2c76c75825d3a190c37e6))
+* **upstream-sync:** the tooltip's placement and Esc are ported, and the log is corrected ([9086f13](https://github.com/tvcsantos/echarts-card/commit/9086f13788d58dbd1189dbb3bafb171cef35b5e0)), closes [RomRider/apexcharts-card#1270](https://github.com/RomRider/apexcharts-card/issues/1270)
+* **upstream-sync:** the tooltip's points, the fading and NEXT_VERSION are ported, and Left out is corrected ([bfa13cf](https://github.com/tvcsantos/echarts-card/commit/bfa13cf089fb436c44a0d4fc14bf0ae9a276b7e4)), closes [RomRider/apexcharts-card#1229](https://github.com/RomRider/apexcharts-card/issues/1229) [RomRider/apexcharts-card#1230](https://github.com/RomRider/apexcharts-card/issues/1230) [RomRider/apexcharts-card#1265](https://github.com/RomRider/apexcharts-card/issues/1265) [RomRider/apexcharts-card#1265](https://github.com/RomRider/apexcharts-card/issues/1265) [RomRider/apexcharts-card#1240](https://github.com/RomRider/apexcharts-card/issues/1240)
+* **upstream-sync:** upstream's pictures are ported, as echarts-card screenshots ([82958ca](https://github.com/tvcsantos/echarts-card/commit/82958cacff5ad4f277ff83eaf61b23d5dcb3cc27))
+* **upstream-sync:** upstream's test dashboard is ported ([079793b](https://github.com/tvcsantos/echarts-card/commit/079793b5e0bac9cd2d43b4375f101631e2367707))
+
+### Chores
+
+* merge upstream apexcharts-card 3.0.0-dev.7 to dev.9, ported to ECharts ([c73e96e](https://github.com/tvcsantos/echarts-card/commit/c73e96e4ddf8cb27a409265fc994131cc5bc6e1c)), closes [RomRider/apexcharts-card#1269](https://github.com/RomRider/apexcharts-card/issues/1269)
+
 ## [4.0.0-dev.1](https://github.com/tvcsantos/echarts-card/compare/v3.1.1-dev.1...v4.0.0-dev.1) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
 
 * version 4.0, with the look of Home Assistant's own charts by default
-* range_selector.navigation.step and navigation.max are
+* range_selector.navigation.step and navigation.max are removed: set `step` and `max` on the presets instead ([RomRider/apexcharts-card#1269](https://github.com/RomRider/apexcharts-card/issues/1269))
 
 ### Features
 
