@@ -1,3 +1,22 @@
+## [4.2.0-dev.1](https://github.com/tvcsantos/echarts-card/compare/v4.1.0...v4.2.0-dev.1) (2026-12-15)
+
+### Features
+
+* **header:** `show_dots: false` hides the dots before the names ([b778109](https://github.com/tvcsantos/echarts-card/commit/b778109c4996a1f9ba61b14f21d89497530a932d)), closes [RomRider/apexcharts-card#1331](https://github.com/RomRider/apexcharts-card/issues/1331)
+* **range_selector:** `layout` places the arrows, presets and compare each where you want them ([cd0ea66](https://github.com/tvcsantos/echarts-card/commit/cd0ea669b7b2e7ffa5c53cbbe83a575437c0a1ce)), closes [RomRider/apexcharts-card#1332](https://github.com/RomRider/apexcharts-card/issues/1332)
+* **series:** `curve: monotoneCubic` is the new default ([2b40085](https://github.com/tvcsantos/echarts-card/commit/2b40085bcf3df897fc18be5eedef10b67bf688ab)), closes [RomRider/apexcharts-card#1338](https://github.com/RomRider/apexcharts-card/issues/1338)
+
+### Bug Fixes
+
+* **card picker:** adding a card no longer freezes the browser when a sensor updates very often ([ebf279a](https://github.com/tvcsantos/echarts-card/commit/ebf279ad30f1bae3441808d1b1ca6a4b67c39a8e)), closes [RomRider/apexcharts-card#1334](https://github.com/RomRider/apexcharts-card/issues/1334)
+* **layout:** the same space above the states under the chart in every mode ([90f00f2](https://github.com/tvcsantos/echarts-card/commit/90f00f2da1505802cfbd2a20dc6f2a6655ac52a5)), closes [RomRider/apexcharts-card#1335](https://github.com/RomRider/apexcharts-card/issues/1335)
+* **modern:** areas fade towards zero, also below it ([9fe82a7](https://github.com/tvcsantos/echarts-card/commit/9fe82a7604bbf4b8d1bf74e946f106b59c07b400)), closes [RomRider/apexcharts-card#1336](https://github.com/RomRider/apexcharts-card/issues/1336)
+
+### Documentation
+
+* **readme:** highlight the live demo ([deda2d4](https://github.com/tvcsantos/echarts-card/commit/deda2d423dd0384954b9e35dd782d083dc2652dd))
+* **readme:** links to the stable docs that work ([8adcffa](https://github.com/tvcsantos/echarts-card/commit/8adcffa6ca1043c0a2e67a8ac925e015c7db12b8))
+
 ## [4.1.0](https://github.com/tvcsantos/echarts-card/compare/v4.0.0...v4.1.0) (2026-12-14)
 
 ### Features

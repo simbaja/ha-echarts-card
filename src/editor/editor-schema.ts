@@ -156,7 +156,7 @@ const seriesFields: FormField[] = [
   { name: 'color', selector: text },
   { name: 'opacity', selector: { number: { mode: 'box', min: 0, max: 1, step: 0.05 } } },
   { name: 'fade', selector: boolean, default: true },
-  { name: 'curve', selector: select('smooth', 'straight', 'stepline', 'monotoneCubic') },
+  { name: 'curve', selector: select('monotoneCubic', 'smooth', 'straight', 'stepline') },
   { name: 'stroke_width', selector: number },
   { name: 'stroke_dash', selector: yaml },
   { name: 'extend_to', selector: select('end', 'now', 'false') },
@@ -209,6 +209,7 @@ export const configForm = {
       { name: 'icon', selector: { icon: {} } },
       { name: 'show_states', selector: boolean, default: true },
       { name: 'colorize_states', selector: boolean, default: true },
+      { name: 'show_dots', selector: boolean, default: true },
       { name: 'states_align', selector: select('start', 'center', 'end', 'spread', 'axis'), default: 'spread' },
       { name: 'position', selector: select('top', 'bottom', 'left', 'right'), default: 'top' },
       { name: 'mode', selector: select('stacked', 'compact', 'table'), default: 'stacked' },
@@ -253,15 +254,13 @@ export const configForm = {
     },
     section('range_selector', [
       { name: 'type', selector: select('buttons', 'dropdown') },
-      { name: 'position', selector: select('top', 'header', 'bottom') },
-      { name: 'align', selector: select('start', 'center', 'end') },
+      { name: 'layout', selector: yaml },
       { name: 'default', selector: text },
       { name: 'adapt_period', selector: boolean, default: true },
       {
         name: 'navigation',
         selector: single([
           { name: 'show_range', selector: boolean, default: true },
-          { name: 'position', selector: select('start', 'end') },
         ]),
         // `true` is the arrows with their default options
         toForm: (value) => (value === true ? {} : value),
@@ -430,6 +429,10 @@ export const NOT_IN_FORM = [
   'experimental.brush',
   'experimental.color_threshold',
   'experimental.hidden_by_default',
+  // Deprecated: range_selector.layout
+  'range_selector.position',
+  'range_selector.align',
+  'range_selector.navigation.position',
 ];
 
 // The fields of a section, of the dialog of a list, or of a single object; undefined for a field that edits its

@@ -3,7 +3,7 @@ import { HomeAssistant } from 'custom-card-helpers';
 import { buildChartOption, ChartRenderData, FADED_YAXIS_OPACITY, fadedYAxes, zoomable } from './chart-options';
 import { ChartCardConfig, ChartCardSeriesConfig, EntityCachePoints } from '../types/types';
 import { seriesShowWithDefaults } from '../utils/utils';
-import { headerIsLegend, MODERN_BAR_RADIUS, MODERN_STROKE_WIDTH } from './modern';
+import { headerShowsDots, MODERN_BAR_RADIUS, MODERN_STROKE_WIDTH } from './modern';
 import { withCardDefaults } from '../card/card-defaults';
 
 const H = 3600e3;
@@ -78,6 +78,27 @@ describe('layout: modern', () => {
     expect(own.areaStyle.color.colorStops[0].color).toBe('rgba(255, 0, 0, 0.8)');
     const [classic] = option([{ type: 'area' }]).series;
     expect(classic.areaStyle.color).toBeUndefined();
+  });
+
+  it('fades an area out towards zero, upwards below it', () => {
+    const below = (points: [number, number][], extra: Partial<ChartCardConfig> = {}) =>
+      buildChartOption(makeConfig([{ type: 'area' }], { layout: 'modern', ...extra }), hass, undefined, {
+        ...renderData(1),
+        series: [points],
+      }).series[0].areaStyle.color.colorStops;
+    expect(below([[START, -20], [START + H, -100]])).toEqual([
+      { offset: 0, color: 'rgba(255, 0, 0, 0)' },
+      { offset: 1, color: 'rgba(255, 0, 0, 0.5)' },
+    ]);
+    expect(below([[START, -50], [START + H, 50]]).map((stop: { offset: number }) => stop.offset)).toEqual([0, 0.5, 1]);
+    // An inverted y axis draws zero at the top
+    const inverted = below([[START, 20], [START + H, 100]], { yaxis: [{ echarts_config: { inverse: true } }] } as Partial<ChartCardConfig>);
+    expect(inverted).toEqual([
+      { offset: 0, color: 'rgba(255, 0, 0, 0)' },
+      { offset: 1, color: 'rgba(255, 0, 0, 0.5)' },
+    ]);
+    // Stacked, it fills down to the area under it
+    expect(below([[START, -20], [START + H, -100]], { stacked: true })[0].color).toBe('rgba(255, 0, 0, 0.5)');
   });
 
   it('draws an area flat at its opacity with fade: false, as in the classic layout', () => {
@@ -401,16 +422,16 @@ describe('downsample', () => {
   });
 });
 
-describe('headerIsLegend', () => {
+describe('headerShowsDots', () => {
   it('is true with the modern layout when the header shows the state of every series of the chart', () => {
-    expect(headerIsLegend(makeConfig([{}, {}], withCardDefaults({}) as Partial<ChartCardConfig>))).toBe(true);
+    expect(headerShowsDots(makeConfig([{}, {}], withCardDefaults({}) as Partial<ChartCardConfig>))).toBe(true);
   });
 
   it('is false with another layout, without the states, or when a series is not in the header', () => {
     const states = { show: true, show_states: true };
-    expect(headerIsLegend(makeConfig([{}], { layout: 'classic', header: states }))).toBe(false);
-    expect(headerIsLegend(makeConfig([{}], { layout: 'modern', header: { show: true } }))).toBe(false);
-    expect(headerIsLegend(makeConfig([{}, { show: { in_header: false } as ChartCardSeriesConfig['show'] }], { layout: 'modern', header: states }))).toBe(
+    expect(headerShowsDots(makeConfig([{}], { layout: 'classic', header: states }))).toBe(false);
+    expect(headerShowsDots(makeConfig([{}], { layout: 'modern', header: { show: true } }))).toBe(false);
+    expect(headerShowsDots(makeConfig([{}, { show: { in_header: false } as ChartCardSeriesConfig['show'] }], { layout: 'modern', header: states }))).toBe(
       false,
     );
   });
@@ -440,5 +461,18 @@ describe('the decimals of the y-axis labels', () => {
     const built = buildChartOption(config, hass, undefined, { ...ticks([0, 0.05, 0.1]), seriesYAxisIndex: [0] });
     expect(built.yAxis[0].axisLabel.formatter(0.05)).toBe('0.1');
     expect(built.yAxis[0].minInterval).toBe(0.1);
+  });
+});
+
+describe('curve', () => {
+  // The brush's series are built the same way
+  it.each(['modern', 'classic', 'minimal'])('is monotoneCubic by default in the %s layout', (layout) => {
+    const built = option([{ type: 'line' }, { type: 'line', curve: 'smooth' }], { layout } as Partial<ChartCardConfig>);
+    // monotoneCubic: ECharts' smooth curve, between the points of each segment. smooth: flat at each point
+    const curves = built.series.map((serie: any) => [serie.smooth, serie.smoothMonotone]);
+    expect(curves.slice(0, 2)).toEqual([
+      [true, undefined],
+      [true, 'x'],
+    ]);
   });
 });

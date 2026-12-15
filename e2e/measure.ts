@@ -12,8 +12,8 @@ export interface CardLayout {
   error?: string;
   // The card's inside (border excluded)
   card: Box;
-  // Home Assistant's title (`standard_format`), the card's own title, the states, the range selector's controls,
-  // the chart (plot, axis labels and the card's legend) and the brush. Absent when not shown.
+  // Home Assistant's title (`standard_format`), the card's own title, the states, the range selector's pieces in each
+  // of its places, the chart (plot, axis labels and the card's legend) and the brush. Absent when not shown.
   blocks: Partial<Record<BlockName, Box>>;
   // Parts of the card cut off by an element that hides its overflow, vertically
   clipped: string[];
@@ -24,7 +24,9 @@ export interface CardLayout {
   plotHeight: number;
 }
 
-export type BlockName = 'haTitle' | 'title' | 'states' | 'range' | 'chart' | 'brush';
+// The header place: a block per side, the states are between them
+export const RANGE_BLOCKS = ['rangeTop', 'rangeBottom', 'rangeTitle', 'rangeHeaderStart', 'rangeHeaderCenter', 'rangeHeaderEnd'] as const;
+export type BlockName = 'haTitle' | 'title' | 'states' | (typeof RANGE_BLOCKS)[number] | 'chart' | 'brush';
 
 export function measure(page: Page): Promise<CardLayout> {
   return page.evaluate(() => {
@@ -77,7 +79,8 @@ export function measure(page: Page): Promise<CardLayout> {
       ctx.font = `${st.fontStyle} ${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
       const m = ctx.measureText(text);
       const font = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
-      const halfLeading = ((parseFloat(st.lineHeight) || font) - font) / 2;
+      // The box of inline text is its font's, without the rest of the line
+      const halfLeading = st.display === 'inline' ? 0 : ((parseFloat(st.lineHeight) || font) - font) / 2;
       const top = r.top + halfLeading + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
       const bottom = r.bottom - halfLeading - m.fontBoundingBoxDescent + m.actualBoundingBoxDescent;
       return { top, bottom, left: r.left, right: r.right, width: r.width, height: bottom - top };
@@ -93,6 +96,12 @@ export function measure(page: Page): Promise<CardLayout> {
     };
     if (warning) return { error: warning.textContent?.trim() || 'warning', card: inner, blocks: {}, clipped: [], overflowBottom: 0, overflowRight: 0, plotHeight: 0 };
 
+    // A drawn shape without its outline: Firefox's getBoundingClientRect adds room for it, up to 10px around a line
+    const shapeBox = (shape: SVGGraphicsElement) => {
+      const { x, y, width, height } = shape.getBBox();
+      const { a, d, e, f } = shape.getScreenCTM()!;
+      return { top: y * d + f, bottom: (y + height) * d + f, left: x * a + e, right: (x + width) * a + e };
+    };
     // The plot areas, from ECharts' grids: the chart's is the first, the brush's the second, in the same chart. A chart
     // without axes (pie, donut, radialBar) has the box of what it draws.
     const echart = card._chart;
@@ -101,7 +110,16 @@ export function measure(page: Page): Promise<CardLayout> {
     const plotOf = (index: number) => {
       if (!svg || !svg.isConnected) return undefined;
       const rect = echart?.getModel?.()?.getComponent('grid', index)?.coordinateSystem?.getRect?.();
-      if (!rect) return index === 0 ? union([...svg.querySelectorAll('path')]) : undefined;
+      if (!rect) {
+        const shapes = index === 0 ? [...svg.querySelectorAll<SVGGraphicsElement>('path')].filter(shown).map(shapeBox) : [];
+        if (!shapes.length) return undefined;
+        return {
+          top: Math.min(...shapes.map((b) => b.top)),
+          bottom: Math.max(...shapes.map((b) => b.bottom)),
+          left: Math.min(...shapes.map((b) => b.left)),
+          right: Math.max(...shapes.map((b) => b.right)),
+        };
+      }
       const r = svg.getBoundingClientRect();
       return { top: r.top + rect.y, bottom: r.top + rect.y + rect.height, left: r.left + rect.x, right: r.left + rect.x + rect.width };
     };
@@ -137,7 +155,13 @@ export function measure(page: Page): Promise<CardLayout> {
       haTitle: haHeader ? union([haHeader]) : undefined,
       title: union(leaves(root.querySelector('#header__title'))),
       states: union(leaves(statesRoot)),
-      range: union([...(root.querySelector('#range')?.children ?? [])]),
+      // The pieces only: the header place also holds the states
+      rangeTop: union([...root.querySelectorAll('#range-top > .range-zone > *')]),
+      rangeBottom: union([...root.querySelectorAll('#range-bottom > .range-zone > *')]),
+      rangeTitle: union([...root.querySelectorAll('#range-title > .range-zone > *')]),
+      rangeHeaderStart: union([...root.querySelectorAll('#range-header > .range-start > *')]),
+      rangeHeaderCenter: union([...root.querySelectorAll('#range-header > .range-center > *')]),
+      rangeHeaderEnd: union([...root.querySelectorAll('#range-header > .range-end > *')]),
       chart: chartOf(0),
       brush: brushOn ? chartOf(1) : undefined,
     };

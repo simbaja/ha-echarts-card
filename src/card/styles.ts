@@ -19,10 +19,10 @@ export const stylesCard: CSSResultGroup = css`
     height: 100%;
     align-content: center;
     /* No row for a chart: in a section it would keep its minimum height under the bar */
-    grid-template-areas: 'header' 'range';
-    grid-template-rows: auto auto;
+    grid-template-areas: 'header' 'range' 'range-bottom';
+    grid-template-rows: auto auto auto;
   }
-  ha-card.range-bar #range {
+  ha-card.range-bar .range {
     padding-bottom: 4px;
   }
 
@@ -37,44 +37,31 @@ export const stylesCard: CSSResultGroup = css`
     /* A floating header is placed on the card's content: under Home Assistant's title (standard_format) */
     position: relative;
     display: grid;
-    grid-template-areas: 'header' 'range' 'graph';
+    /* range / range-bottom: the range_selector's top and bottom places, no height when empty */
+    grid-template-areas: 'header' 'range' 'graph' 'range-bottom';
     /* minmax(0, …): a plain 1fr can't get narrower than its widest item, so a range selector, title or legend wider than
        the card would make the column, and the chart in it, wider than the card */
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: min-content min-content 1fr;
-  }
-  .wrapper.range-bottom {
-    grid-template-areas: 'header' 'graph' 'range';
-    grid-template-rows: min-content 1fr min-content;
+    grid-template-rows: min-content min-content 1fr min-content;
   }
   /* header.position: the states in their own area, around the chart */
   .wrapper.states-bottom {
-    grid-template-areas: 'header' 'range' 'graph' 'states';
-    grid-template-rows: min-content min-content 1fr min-content;
-  }
-  .wrapper.states-bottom.range-bottom {
-    grid-template-areas: 'header' 'graph' 'states' 'range';
-    grid-template-rows: min-content 1fr min-content min-content;
+    grid-template-areas: 'header' 'range' 'graph' 'states' 'range-bottom';
+    grid-template-rows: min-content min-content 1fr min-content min-content;
   }
   /* On a side, the states are as wide as their content, up to 40% of the card */
   .wrapper.states-left {
-    grid-template-areas: 'header header' 'range range' 'states graph';
+    grid-template-areas: 'header header' 'range range' 'states graph' 'range-bottom range-bottom';
     grid-template-columns: fit-content(40%) minmax(0, 1fr);
   }
   .wrapper.states-right {
-    grid-template-areas: 'header header' 'range range' 'graph states';
+    grid-template-areas: 'header header' 'range range' 'graph states' 'range-bottom range-bottom';
     grid-template-columns: minmax(0, 1fr) fit-content(40%);
   }
   /* A table beside the chart takes half the card: its names are cut first, then its last columns */
   .wrapper.states-left.header-table,
   .wrapper.states-right.header-table {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .wrapper.states-left.range-bottom {
-    grid-template-areas: 'header header' 'states graph' 'range range';
-  }
-  .wrapper.states-right.range-bottom {
-    grid-template-areas: 'header header' 'graph states' 'range range';
   }
   #states-box {
     grid-area: states;
@@ -90,13 +77,22 @@ export const stylesCard: CSSResultGroup = css`
     padding: 8px 16px 8px 0px;
   }
   /* At the bottom, right under the chart: the same space above the states in every mode. A stacked state has the
-     leading of its large value above it, a table the padding of its cells and the leading of its first row (in em:
-     they follow header.size). The box moves, not the states in it: it hides what goes past its edges */
+     leading of its large value above it, a table the padding of its cells and the leading of its first row, a compact
+     state the leading of its line (in em: they follow header.size). The box moves, not the states in it: it hides
+     what goes past its edges */
+  .wrapper.states-bottom #states-box {
+    margin-top: calc(1px - 0.25em * var(--ac-header-scale, 1));
+  }
   .wrapper.states-bottom.header-stacked #states-box {
-    margin-top: calc(-4px - 0.57em * var(--ac-header-scale, 1));
+    margin-top: calc(-3px - 0.57em * var(--ac-header-scale, 1));
   }
   .wrapper.states-bottom.header-table #states-box {
     margin-top: calc(-4px - 0.2em * var(--ac-header-scale, 1));
+  }
+  /* With range_selector pieces (layout: header): they have no leading to move into, and wrap above the states on a
+     narrow card */
+  .wrapper.states-bottom #states-box.with-range {
+    margin-top: 0;
   }
   /* The minimal layout's plot goes down to the bottom of its box: no room under it to move into */
   ha-card.minimal .wrapper.states-bottom #states-box {
@@ -358,38 +354,89 @@ export const stylesCard: CSSResultGroup = css`
   }
 
   /* range_selector: no flex gap, which older browsers lack (margins instead) */
-  #range {
-    grid-area: range;
+  /* A place of range_selector.layout: its start, center and end, which wrap on lines of their own when they don't fit */
+  .range {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    padding: 4px 12px 0px;
   }
-  #range > * {
+  .range-zone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .range-zone > * {
     margin: 2px 4px;
   }
-  /* At the bottom: room under the buttons, as much as above them, so that they don't touch the bottom of the card */
-  ha-card:not(.range-bar) .wrapper.range-bottom #range {
-    padding-bottom: 6px;
+  /* Grow from 0 on both sides: the center stays in the middle of the line */
+  .range-start,
+  .range-end {
+    flex: 1 1 0px;
   }
-  #range.align-start {
-    justify-content: flex-start;
-  }
-  #range.align-center {
-    justify-content: center;
-  }
-  #range.align-end {
+  .range-end {
     justify-content: flex-end;
   }
-  #range.align-end:not(.nav-end) > .range-nav {
-    margin-right: auto;
+  .range-center {
+    justify-content: center;
   }
-  /* navigation.position: end, the arrows after the presets */
-  #range.nav-end > .range-nav {
-    order: 1;
+  #range-top {
+    grid-area: range;
+    padding: 4px 12px 0px;
   }
-  #range.align-start.nav-end > .range-nav {
+  #range-bottom {
+    grid-area: range-bottom;
+    padding: 4px 12px 0px;
+  }
+  /* At the bottom: room under the buttons, as much as above them, so that they don't touch the bottom of the card */
+  ha-card:not(.range-bar) #range-bottom {
+    padding-bottom: 6px;
+  }
+  /* With the states: they take the room left, the pieces keep their size */
+  #range-header > .range-zone {
+    flex: 0 1 auto;
+  }
+  /* On a line of its own when the card is narrow: still at the end */
+  #range-header > .range-end {
     margin-left: auto;
+  }
+  /* No negative margin: the states would go under the pieces (a stacked state's margin is 1px, a table's 0) */
+  #range-header > #header__states {
+    flex: 1 1 0px;
+    margin: 0px;
+  }
+  /* On a line: they share it with the pieces (a table cuts its names), the pieces wrap under them past 60% of it */
+  .wrapper:not(.states-left):not(.states-right) #range-header > #header__states {
+    min-width: 40%;
+  }
+  /* In a column beside the chart: start above the states, end at the bottom */
+  .states-left #range-header,
+  .states-right #range-header {
+    flex-direction: column;
+    align-items: stretch;
+    height: 100%;
+  }
+  .states-left #range-header > #header__states,
+  .states-right #range-header > #header__states {
+    height: auto;
+    min-height: 0;
+  }
+  /* Outside a section the card is as high as its content: the states keep their height, the row grows for them */
+  ha-card:not(.section) .states-left #range-header > #header__states,
+  ha-card:not(.section) .states-right #range-header > #header__states {
+    flex: 1 0 auto;
+  }
+  /* Aligned as the states, and what is too wide goes past the right edge, where it is seen (the states then go on top) */
+  .states-left #range-header > .range-zone,
+  .states-right #range-header > .range-zone {
+    justify-content: flex-start;
+    margin-left: 0px;
+  }
+  /* In a section the states scroll, not the pieces around them */
+  ha-card.section #states-box.with-range {
+    overflow: hidden;
+  }
+  ha-card.section #range-header > #header__states {
+    overflow-y: auto;
   }
   #header__top {
     display: flex;
@@ -401,7 +448,11 @@ export const stylesCard: CSSResultGroup = css`
     flex: 1 1 auto;
     min-width: 0;
   }
-  #header__top > #range {
+  /* As wide as its pieces, which then don't grow: a width from a flex-basis of 0 would wrap them */
+  #range-title > .range-zone {
+    flex: 0 1 auto;
+  }
+  #header__top > #range-title {
     padding: 0px 16px 5px 0px;
     margin-left: auto;
   }
